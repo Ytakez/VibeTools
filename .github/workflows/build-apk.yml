@@ -1,0 +1,79 @@
+name: Build APK
+
+on:
+  push:
+    branches: [ main, master ]
+    paths-ignore:
+      - "**/*.md"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Android platform 35
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0" "platform-tools" > /dev/null
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Unit tests for the core (no Android needed)
+        run: |
+          curl -sL -o /tmp/kotlin.zip https://github.com/JetBrains/kotlin/releases/download/v2.0.21/kotlin-compiler-2.0.21.zip
+          unzip -q /tmp/kotlin.zip -d /tmp
+          /tmp/kotlinc/bin/kotlinc app/src/main/java/dev/vibetools/core/*.kt test/Tests.kt -d /tmp/out
+          java -cp /tmp/out:/tmp/kotlinc/lib/kotlin-stdlib.jar TestsKt
+
+      - name: Build Debug APK
+        run: |
+          if [ -f gradle/wrapper/gradle-wrapper.jar ]; then
+            chmod +x ./gradlew
+            ./gradlew assembleDebug --no-daemon --stacktrace
+          else
+            gradle assembleDebug --no-daemon --stacktrace
+          fi
+
+      - name: Collect APK
+        run: |
+          set -euo pipefail
+          ls -lh app/build/outputs/apk/debug/
+          mkdir -p out
+          cp app/build/outputs/apk/debug/*.apk "out/VibeTools-${{ github.run_number }}.apk"
+          ls -lh out
+
+      - uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: vibetools-apk-${{ github.run_number }}
+          path: out/*.apk
+          retention-days: 3
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-${{ github.run_number }}
+          name: VibeTools build ${{ github.run_number }}
+          files: out/*.apk
+          fail_on_unmatched_files: true
