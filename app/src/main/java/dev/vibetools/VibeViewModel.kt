@@ -141,7 +141,7 @@ class VibeViewModel(app: Application) : AndroidViewModel(app) {
     fun setTheme(v: String) { themeMode = v; prefs.theme = v }
     fun setDynamic(v: Boolean) { dynamicColor = v; prefs.dynamicColor = v }
     fun setMascot(v: Boolean) { mascotOn = v; prefs.mascot = v }
-    fun setActive(v: String) { active = v; prefs.active = v }
+    fun applyActive(v: String) { active = v; prefs.active = v }
     fun setModel(key: String) { ocModel = key; prefs.ocModel = key }
     fun saveServer(url: String, password: String) { ocUrl = url.trim(); ocPassword = password.trim(); prefs.ocUrl = ocUrl; prefs.ocPassword = ocPassword }
 

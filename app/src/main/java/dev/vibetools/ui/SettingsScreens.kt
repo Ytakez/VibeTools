@@ -160,8 +160,8 @@ fun ProvidersScreen(vm: VibeViewModel, onBack: () -> Unit, toast: (String) -> Un
             item { Section("OpenCode Server") }
             item {
                 Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
-                    Row(Modifier.clickable { vm.setActive("opencode") }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                        RadioButton(vm.active == "opencode", { vm.setActive("opencode") })
+                    Row(Modifier.clickable { vm.applyActive("opencode") }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(vm.active == "opencode", { vm.applyActive("opencode") })
                         Column(Modifier.weight(1f)) {
                             Text("Отвечает OpenCode", style = MaterialTheme.typography.titleSmall)
                             Text(
@@ -209,7 +209,7 @@ fun ProvidersScreen(vm: VibeViewModel, onBack: () -> Unit, toast: (String) -> Un
                 val hasKey = vm.prefs.key(p.id).isNotBlank()
                 Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
                     Row(Modifier.padding(start = 6.dp, end = 12.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        RadioButton(vm.active == p.id, { if (hasKey || p.id == "custom") vm.setActive(p.id) else directFor = p })
+                        RadioButton(vm.active == p.id, { if (hasKey || p.id == "custom") vm.applyActive(p.id) else directFor = p })
                         Column(Modifier.weight(1f)) {
                             Text(p.name, style = MaterialTheme.typography.titleSmall)
                             Text(if (hasKey) "Ключ задан · ${vm.prefs.model(p.id).ifBlank { p.defaultModel }}" else "Ключ не задан", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -287,7 +287,7 @@ fun ProvidersScreen(vm: VibeViewModel, onBack: () -> Unit, toast: (String) -> Un
             },
             confirmButton = { TextButton({
                 vm.saveDirect(p.id, key, base, model)
-                if (key.isNotBlank() || p.id == "custom") vm.setActive(p.id)
+                if (key.isNotBlank() || p.id == "custom") vm.applyActive(p.id)
                 directFor = null; toast("Сохранено")
             }) { Text("Сохранить и выбрать") } },
             dismissButton = { TextButton({ directFor = null }) { Text("Отмена") } },
@@ -316,8 +316,8 @@ fun ModelPickerScreen(vm: VibeViewModel, onBack: () -> Unit) {
                         groups.forEach { (provider, list) ->
                             item(key = "h-$provider") { Section(provider) }
                             items(list, key = { it.key }) { m ->
-                                Row(Modifier.fillMaxWidth().clickable { vm.setModel(m.key); vm.setActive("opencode"); onBack() }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    RadioButton(vm.ocModel == m.key, { vm.setModel(m.key); vm.setActive("opencode"); onBack() })
+                                Row(Modifier.fillMaxWidth().clickable { vm.setModel(m.key); vm.applyActive("opencode"); onBack() }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    RadioButton(vm.ocModel == m.key, { vm.setModel(m.key); vm.applyActive("opencode"); onBack() })
                                     Column(Modifier.weight(1f)) {
                                         Text(m.name)
                                         Text(m.context + if (m.free) " · бесплатная" else "", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
